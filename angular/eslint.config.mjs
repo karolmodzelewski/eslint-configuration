@@ -79,7 +79,10 @@ export default [
       ecmaVersion: 5,
       sourceType: 'script',
       parserOptions: {
-        projectService: true,
+        projectService: {
+          allowDefaultProject: ['.storybook/main.ts'],
+        },
+        tsconfigRootDir: __dirname,
       },
     },
 
