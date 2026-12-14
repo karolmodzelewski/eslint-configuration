@@ -14,6 +14,7 @@ import unusedImports from 'eslint-plugin-unused-imports';
 import _import from 'eslint-plugin-import';
 import globals from 'globals';
 import playwright from 'eslint-plugin-playwright';
+import storybook from 'eslint-plugin-storybook';
 import path from 'node:path';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -74,7 +75,9 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       parserOptions: {
-        projectService: true,
+        projectService: {
+          allowDefaultProject: ['.storybook/main.ts'],
+        },
         tsconfigRootDir: __dirname,
         ecmaFeatures: {
           jsx: true,
@@ -144,6 +147,10 @@ export default [
       'react/no-danger': 'error',
       'react/button-has-type': 'error',
       'react/jsx-no-script-url': 'error',
+      'react/no-object-type-as-default-prop': 'error',
+      'react/no-invalid-html-attribute': 'error',
+      'react/iframe-missing-sandbox': 'error',
+      'react/checked-requires-onchange-or-readonly': 'error',
       'react/jsx-filename-extension': [
         'error',
         {
@@ -168,7 +175,7 @@ export default [
           allowConstantExport: true,
         },
       ],
-      '@typescript-eslint/no-inferrable-types': 'off',
+      '@typescript-eslint/no-inferrable-types': 'error',
       '@typescript-eslint/adjacent-overload-signatures': 'off',
       '@typescript-eslint/explicit-function-return-type': [
         'error',
@@ -178,6 +185,7 @@ export default [
           allowHigherOrderFunctions: true,
         },
       ],
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-deprecated': 'error',
       '@typescript-eslint/no-unnecessary-type-arguments': 'error',
@@ -192,7 +200,7 @@ export default [
       '@typescript-eslint/prefer-enum-initializers': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/return-await': 'error',
+      '@typescript-eslint/return-await': ['error', 'always'],
       '@typescript-eslint/require-await': 'error',
       '@typescript-eslint/prefer-nullish-coalescing': 'error',
       '@typescript-eslint/no-unnecessary-condition': 'error',
@@ -216,7 +224,7 @@ export default [
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
-      '@typescript-eslint/consistent-type-definitions': 'error',
+      '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       '@typescript-eslint/no-shadow': 'error',
       '@typescript-eslint/method-signature-style': 'error',
@@ -270,6 +278,14 @@ export default [
         {
           selector: 'property',
           format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+          leadingUnderscore: 'allow',
+        },
+        // CSS class names, e.g. clsx({ 'white-layout': isWhite })
+        {
+          selector: 'objectLiteralProperty',
+          modifiers: ['requiresQuotes'],
+          filter: { regex: '^[a-z0-9]+(-[a-z0-9]+)+$', match: true },
+          format: null,
         },
       ],
       '@typescript-eslint/no-unused-vars': 'off',
@@ -364,7 +380,12 @@ export default [
       '@stylistic/no-multiple-empty-lines': ['error', { max: 1, maxEOF: 1 }],
       '@stylistic/lines-between-class-members': [
         'error',
-        'always',
+        {
+          enforce: [
+            { blankLine: 'always', prev: '*', next: 'method' },
+            { blankLine: 'always', prev: 'method', next: '*' },
+          ],
+        },
         { exceptAfterSingleLine: true },
       ],
       '@stylistic/padding-line-between-statements': [
@@ -425,6 +446,7 @@ export default [
       'import/no-cycle': 'error',
       'import/no-unresolved': 'error',
       'import/no-duplicates': 'error',
+      'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
       'import/first': 'error',
       'import/newline-after-import': 'error',
       'import/no-self-import': 'error',
@@ -448,12 +470,6 @@ export default [
             'builtin',
             ['parent', 'sibling', 'index'],
           ],
-          pathGroups: [
-            {
-              pattern: '@drl/**',
-              group: 'builtin',
-            },
-          ],
           pathGroupsExcludedImportTypes: ['builtin', 'type', 'object'],
         },
       ],
@@ -465,6 +481,13 @@ export default [
     rules: {
       ...playwright.configs['flat/recommended'].rules,
       'react-hooks/rules-of-hooks': 'off',
+    },
+  },
+  ...storybook.configs['flat/recommended'],
+  {
+    files: ['**/*.stories.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ];
